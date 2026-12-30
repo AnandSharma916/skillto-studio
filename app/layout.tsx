@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Dock } from "@/components/Dock";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { Loader } from "@/components/Loader";
 import { Motion } from "@/components/Motion";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -19,12 +21,14 @@ export const viewport: Viewport = { themeColor: "#c3efca" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <Loader />
         <Header />
         {children}
         <Footer />
+        <Dock />
         <Motion />
       </body>
     </html>

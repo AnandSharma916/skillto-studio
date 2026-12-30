@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cta } from "@/components/Cta";
-import { Owl } from "@/components/Owl";
 import { Page } from "@/components/Page";
+import { ServiceSlider } from "@/components/ServiceSlider";
 import { Title } from "@/components/Title";
 import { cases } from "@/data/cases";
 import { divisions } from "@/data/divisions";
@@ -39,7 +39,7 @@ export default async function ServicePage({ params }: Props) {
   if (!found) notFound();
   const { division, index, service } = found;
   const work = (service.work ?? []).flatMap(workPicture);
-  const image = service.image ?? work[0]?.picture;
+  const image = service.image ?? work[0]?.picture ?? { src: `/services/${service.slug}.webp`, alt: `${service.name} illustration made with our clients’ brands`, width: 1000, height: 750 };
   const next = division.services[(index + 1) % division.services.length];
   const words = service.name.split(" ");
 
@@ -51,9 +51,7 @@ export default async function ServicePage({ params }: Props) {
           <Title text={words.slice(0, -1).join(" ")} accent={words[words.length - 1]} />
           <div className="late"><p className="lead">{service.text}</p><Link className="btn" href="/contact">Start a project</Link></div>
         </div>
-        {image
-          ? <div className="window"><Image {...image} alt={image.alt} sizes="(max-width: 900px) 92vw, 760px" loading="eager" /></div>
-          : <div className="perch"><Owl className="draw" />{service.points.map((p) => <span key={p} className="bubble" aria-hidden="true">{p}</span>)}</div>}
+        <div className="window"><Image {...image} alt={image.alt} sizes="(max-width: 900px) 92vw, 760px" loading="eager" /></div>
       </section>
       <section className="band">
         <div className="head rise"><h2>What you <em>get</em></h2></div>
@@ -66,10 +64,7 @@ export default async function ServicePage({ params }: Props) {
           ))}</ul>
         </section>
       )}
-      <section className="band siblings mint">
-        <h2>More in <em>{division.name.toLowerCase()}</em></h2>
-        <ul className="chips">{division.services.filter((s) => s !== service).map((s) => <li key={s.slug}><Link href={`/services/${division.slug}/${s.slug}`}>{s.name}</Link></li>)}</ul>
-      </section>
+      <ServiceSlider title={<>More in <em>{division.name.toLowerCase()}</em></>} division={division.slug} except={service.slug} />
       <Link href={`/services/${division.slug}/${next.slug}`} className="next band nextsvc"><span><span className="lead">Next service</span><strong>{next.name}</strong></span><span className="go" aria-hidden="true">→</span></Link>
       <Cta />
     </Page>

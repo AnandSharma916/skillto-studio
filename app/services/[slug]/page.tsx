@@ -6,6 +6,7 @@ import { CaseCard } from "@/components/CaseCard";
 import { Cta } from "@/components/Cta";
 import { Page } from "@/components/Page";
 import { Results } from "@/components/Results";
+import { ServiceCard } from "@/components/ServiceCard";
 import { Title } from "@/components/Title";
 import { cases } from "@/data/cases";
 import { divisions } from "@/data/divisions";
@@ -42,9 +43,9 @@ export default async function DivisionPage({ params }: PageProps<"/services/[slu
       )}
       {slug === "marketing" && <section className="band flush"><Results /></section>}
       {slug === "branding" && <section className="band flush mint"><ul className="grid three">{cases.slice(0, 3).map((c) => <li key={c.id} className="rise"><CaseCard c={c} /></li>)}</ul><p className="center"><Link className="btn" href="/work">All seven brands</Link></p></section>}
-      <section className="band">
+      <section className={`band${d.tone === "mint" ? "" : " mint"}`}>
         <div className="head rise"><h2>What we <em>do</em></h2></div>
-        <dl className="rows">{d.services.map((s) => <div key={s.name} className="rise"><dt><Link href={`/services/${d.slug}/${s.slug}`}>{s.name}</Link></dt><dd>{s.text}</dd></div>)}</dl>
+        <ul className="svcgrid">{d.services.map((s) => <li key={s.slug} className="rise"><ServiceCard s={s} division={d.slug} /></li>)}</ul>
         <div className="also"><b>Also</b><ul className="chips">{d.also.map((x) => <li key={x}>{x}</li>)}</ul></div>
       </section>
       <nav className="switch band" aria-label="Other services">{divisions.filter((x) => x.slug !== slug).map((x) => <Link key={x.slug} href={`/services/${x.slug}`} className={x.tone}><strong>{x.name}</strong><span aria-hidden="true">→</span></Link>)}</nav>

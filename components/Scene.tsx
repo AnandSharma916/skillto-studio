@@ -22,7 +22,7 @@ export function Scene() {
     <div className="scene" onPointerMove={move}>
       <Owl className="big draw" />
       {tiles.map((t, i) => (
-        <div key={t.cls} className={`tile ${t.cls}`} style={{ "--d": `${t.depth}px`, animationDelay: `${700 + i * 130}ms` } as CSSProperties}>
+        <div key={t.cls} className={`tile ${t.cls}`} style={{ "--d": `${t.depth}px`, "--wait": `${950 + i * 140}ms` } as CSSProperties}>
           <Image src={t.src} alt={t.alt} width={t.width} height={t.height} unoptimized loading="eager" />
         </div>
       ))}

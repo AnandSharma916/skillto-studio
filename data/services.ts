@@ -1,5 +1,5 @@
 export type Picture = { src: string; alt: string; width: number; height: number };
-/** `work` lists pictures from data/cases.ts as "<case id>-<picture number>". Without `image` or `work` the page shows the owl. */
+/** `work` lists pictures from data/cases.ts as "<case id>-<picture number>". Without `image` or `work` the page shows its card picture, public/services/<slug>.webp. */
 export type Service = { slug: string; name: string; text: string; points: string[]; image?: Picture; work?: string[] };
 
 const images = {

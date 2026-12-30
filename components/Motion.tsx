@@ -7,6 +7,8 @@ import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { homeMotion, turnCards } from "./homeMotion";
+import { replay } from "./replay";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -50,17 +52,26 @@ export function Motion() {
       const inked = { opacity: 1, filter: "blur(0px)", stagger: 0.1, ease: "none" };
       const inkIn = (p: HTMLElement) => gsap.fromTo(p.children, faint, { ...inked, scrollTrigger: { trigger: p, start: "top 82%", end: "bottom 50%", scrub: 0.6 } });
 
+      // Switches on the pinned gallery's layout in globals.css. It makes the page much taller, so it comes
+      // before everything that measures a scroll position.
+      mm.add(LARGE, () => {
+        document.documentElement.classList.add("pinned");
+        return () => document.documentElement.classList.remove("pinned");
+      });
+
       mm.add(MOTION, () => {
         // Headings: lines slide up from behind a mask
-        all("main h2").filter((h) => !h.closest(".rise:not(.head)")).forEach((h) => {
+        all("main h2").filter((h) => !h.closest(".rise:not(.head), .fx")).forEach((h) => {
           SplitText.create(h, {
             type: "lines", mask: "lines", linesClass: "line", autoSplit: true,
             onSplit: (self) => gsap.from(self.lines, {
               yPercent: 115, rotation: 4, transformOrigin: "0 100%", duration: 1.1, stagger: 0.12, ease: "expo.out",
-              scrollTrigger: { trigger: h, start: "top 88%", once: true },
+              scrollTrigger: replay(h, "top 88%"),
             }),
           });
         });
+
+        homeMotion();
 
         // Paragraph that inks in word by word
         all(".statement").filter((p) => !p.closest(".iris")).forEach(inkIn);
@@ -68,18 +79,20 @@ export function Motion() {
         // Pictures wipe open; everything else marked .rise lifts in, neighbours one after another
         const framed = ".gallery .rise, .shots .rise, .shelf .rise, .mark > img.rise";
         const pictures = all(".gallery .rise img, .shots .rise img, .shelf .rise img, .mark > img.rise");
-        const blocks = all(".rise:not(.head), .head > p, .panel .lead, .panel .chips, .panel .btn").filter((el) => !el.matches(framed));
-        if (pictures.length) gsap.set(pictures, { clipPath: "inset(100% 0% 0% 0% round 30px)", y: 60 });
-        if (blocks.length) gsap.set(blocks, { opacity: 0, y: 70 });
+        const blocks = all(".rise:not(.head), .head > p").filter((el) => !el.matches(framed) && !el.closest(".results.fx .nums"));
         const spread = (els: Element[], each: number) => Math.min(each, 0.8 / els.length);
-        ScrollTrigger.batch(pictures, {
-          start: "top 96%", once: true,
-          onEnter: (els) => gsap.to(els, { clipPath: "inset(0% 0% 0% 0% round 30px)", y: 0, duration: 1.1, stagger: spread(els, 0.12), ease: "expo.out", clearProps: "clipPath,transform" }),
-        });
-        ScrollTrigger.batch(blocks, {
-          start: "top 94%", once: true,
-          onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: spread(els, 0.07), ease: "power3.out", clearProps: "opacity,transform" }),
-        });
+        const reveal = (els: HTMLElement[], start: string, from: gsap.TweenVars, to: gsap.TweenVars, each: number) => {
+          if (!els.length) return;
+          gsap.set(els, from);
+          const show = (batch: Element[]) => gsap.fromTo(batch, from, { ...to, stagger: spread(batch, each), overwrite: true });
+          ScrollTrigger.batch(els, {
+            start, end: "bottom 12%", onEnter: show, onEnterBack: show,
+            onLeaveBack: (batch) => gsap.to(batch, { ...from, duration: 0.4, overwrite: true }),
+          });
+        };
+        reveal(pictures, "top 96%", { clipPath: "inset(100% 0% 0% 0% round 30px)", y: 60 },
+          { clipPath: "inset(0% 0% 0% 0% round 30px)", y: 0, duration: 1.1, ease: "expo.out", clearProps: "clipPath,transform" }, 0.12);
+        reveal(blocks, "top 94%", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", clearProps: "opacity,transform" }, 0.07);
 
         // Pictures drift inside their frames
         all(".window img").forEach((img) => gsap.fromTo(img, { scale: 1.25, yPercent: -7 }, {
@@ -91,7 +104,7 @@ export function Motion() {
 
         // Palette bars grow, points tip into place, the owl climbs up
         all(".bars").forEach((bars) => gsap.from(bars.querySelectorAll("button"), {
-          clipPath: "inset(100% 0% 0% 0%)", duration: 1, stagger: 0.09, ease: "expo.out", clearProps: "clipPath", scrollTrigger: { trigger: bars, start: "top 80%", once: true },
+          clipPath: "inset(100% 0% 0% 0%)", duration: 1, stagger: 0.09, ease: "expo.out", scrollTrigger: replay(bars, "top 80%"),
         }));
         all(".cta").forEach((cta) => gsap.fromTo(cta.querySelector(".peek"), { yPercent: 80, rotation: 10 }, {
           yPercent: 0, rotation: 0, ease: "none", scrollTrigger: { trigger: cta, start: "top 75%", end: "bottom bottom", scrub: 0.8 },
@@ -133,7 +146,7 @@ export function Motion() {
             });
             listen(btn, "pointerleave", () => { x(0); y(0); });
           });
-          all(".points li, .panel .window, .svchero .window").forEach((el) => {
+          all(".points li, .svchero .window").forEach((el) => {
             const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3" });
             const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3" });
             listen(el, "pointermove", (e) => {
@@ -149,7 +162,7 @@ export function Motion() {
             gsap.set(tag, { xPercent: -50, yPercent: -50, scale: 0 });
             const x = gsap.quickTo(tag, "x", { duration: 0.35, ease: "power3" });
             const y = gsap.quickTo(tag, "y", { duration: 0.35, ease: "power3" });
-            all(".card, a.next, .shelf a").forEach((el) => {
+            all(".card, a.next, .shelf a, .svc").forEach((el) => {
               listen(el, "pointerenter", (e) => {
                 gsap.set(tag, { x: e.clientX, y: e.clientY });
                 gsap.to(tag, { scale: 1, duration: 0.45, ease: "back.out(2)", overwrite: "auto" });
@@ -193,9 +206,8 @@ export function Motion() {
         });
       });
 
-      // Pinned sideways gallery: the class switches on its layout in globals.css
+      // Pinned sideways gallery
       mm.add(LARGE, () => {
-        document.documentElement.classList.add("pinned");
         all(".rail").forEach((rail) => {
           const track = rail.querySelector<HTMLElement>(".track");
           if (!track) return;
@@ -203,19 +215,15 @@ export function Motion() {
             x: () => document.documentElement.clientWidth - track.offsetWidth, ease: "none",
             scrollTrigger: { trigger: rail, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
           });
-          [...track.children].slice(2).forEach((li) => gsap.from(li, {
-            rotation: 9, y: 120, transformOrigin: "0 100%", ease: "none",
-            scrollTrigger: { trigger: li, containerAnimation: pan, start: "left 105%", end: "left 62%", scrub: true },
-          }));
+          turnCards([...track.children] as HTMLElement[], pan);
         });
-        return () => document.documentElement.classList.remove("pinned");
       });
 
       // Division sheets shrink back as the next one slides over them
       mm.add(`${MOTION} and (min-width: 901px) and (min-height: 760px)`, () => {
         const sheets = all(".panel");
-        sheets.slice(0, -1).forEach((sheet, i) => gsap.fromTo(sheet, { scale: 1, filter: "brightness(1)" }, {
-          scale: 0.9, filter: "brightness(.72)", transformOrigin: "50% 0%", ease: "none",
+        sheets.slice(0, -1).forEach((sheet, i) => gsap.fromTo(sheet, { scale: 1, "--dim": 0 }, {
+          scale: 0.9, "--dim": 0.28, transformOrigin: "50% 0%", ease: "none",
           scrollTrigger: { trigger: sheets[i + 1], start: "top bottom", end: "top top+=73", scrub: true },
         }));
       });

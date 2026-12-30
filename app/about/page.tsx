@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CountUp } from "@/components/CountUp";
 import { Cta } from "@/components/Cta";
 import { Page } from "@/components/Page";
+import { ServiceSlider } from "@/components/ServiceSlider";
 import { Statement } from "@/components/Statement";
 import { Title } from "@/components/Title";
 import { divisions } from "@/data/divisions";
@@ -28,6 +29,7 @@ export default function AboutPage() {
       <section className="band"><div className="head rise"><h2>How we’re <em>organised</em></h2></div>
         <dl className="rows">{divisions.map((d) => <div key={d.slug} className="rise"><dt><Link href={`/services/${d.slug}`}>{d.name}</Link></dt><dd>{d.intro}</dd></div>)}</dl>
       </section>
+      <ServiceSlider title={<>What we can do <em>for you</em></>} />
       <Cta />
     </Page>
   );

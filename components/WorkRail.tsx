@@ -21,7 +21,7 @@ export function WorkRail() {
   };
 
   return (
-    <section ref={section} className="rail" aria-label="Selected work" style={{ "--count": cases.length } as CSSProperties}>
+    <section ref={section} className="rail fx" aria-label="Selected work" style={{ "--count": cases.length } as CSSProperties}>
       <div className="pin">
         <div className="railhead">
           <h2>Seven brands, <em>start to shelf</em></h2>
